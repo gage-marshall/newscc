@@ -1,0 +1,11 @@
+/CC.211
+/MAN
+/packages/
+/build/
+/build-inputs/
+/dist/
+/.venv/
+__pycache__/
+*.py[cod]
+.DS_Store
+._*
