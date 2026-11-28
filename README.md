@@ -12,9 +12,24 @@ listing symbols, and managing archives.
 | `fingerprint.py` | Examine an existing little-endian MIPS I binary and estimate which compiler or assembler family produced it. |
 
 The toolchain executables run natively on the build host and still produce MIPS
-ECOFF objects. They can generate big-endian and little-endian code. The build
-has been tested on macOS arm64. Linux x86-64 is expected to work and still needs
-verification.
+ECOFF objects. They can generate big-endian and little-endian code. They have
+been tested on macOS arm64, Linux x86-64 and Linux arm64; all three produce
+byte-identical objects.
+
+## Prebuilt binaries
+
+Each release has ready-to-use toolchains, built by `mkdist.py` from the same
+sources:
+
+| Archive | Host |
+|---|---|
+| `newscc-macos-arm64.zip` | macOS on Apple silicon |
+| `newscc-linux-x86_64.zip` | Linux x86-64, glibc 2.28 or newer |
+| `newscc-linux-arm64.zip` | Linux arm64, glibc 2.28 or newer |
+
+Each archive holds an install prefix (`usr/...`); unzip it anywhere and run
+`usr/bin/cc`. The Linux sets were built on AlmaLinux 8, so they run on most
+current distributions. `SHA256SUMS` lists the archives' checksums.
 
 ## Build the toolchain
 
