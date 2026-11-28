@@ -36,17 +36,7 @@ python mkdist.py --cc CC.211 --man MAN --out build
 
 Use a fresh output directory for a clean build. Omit `--man MAN` if you
 only have the compiler package. The script also accepts plain tar archives or
-extracted package directories. If archive extraction stalls, unpack the
-packages first and point the script at the extracted directories.
-
-```sh
-mkdir -p build-inputs/cc build-inputs/man
-gzip -dc CC.211 > build-inputs/cc.tar
-gzip -dc MAN > build-inputs/man.tar
-tar -xf build-inputs/cc.tar -C build-inputs/cc
-tar -xf build-inputs/man.tar -C build-inputs/man
-python mkdist.py --cc build-inputs/cc --man build-inputs/man --out build
-```
+extracted package directories.
 
 The output directory is a relocatable install prefix. Keep its `usr/` tree
 together so the compiler driver can find its passes, libraries, and headers.
