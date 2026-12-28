@@ -1,14 +1,17 @@
 #!/usr/bin/env python3
-"""Build newscc: Sony NEWS-OS 4.2.1R's MIPS compilers 2.11, statically recompiled to native code.
+"""Build newscc: Sony NEWS-OS 4.2.1R's MIPS compilers, statically recompiled to native code.
 
-    mkdist.py --cc CC.211 [--man MAN] --out <prefix>
+    mkdist.py [--cc CC.200] --cc CC.211 [--man MAN] --out <prefix>
 
-CC.211 and MAN are packages from the NEWS-OS 4.2.1R distribution disc (compress'd tar
-archives, as stored on the disc; an extracted directory works too). The result is an
-installable prefix laid out like NEWS-OS itself:
+CC.200 (MIPS compilers 2.0), CC.211 (2.11) and MAN are packages from the NEWS-OS 4.2.1R
+distribution disc (compress'd tar archives, as stored on the disc; an extracted directory works
+too). Several --cc packages install side by side, as on NEWS-OS; give the newest last, as its
+copy of a file they share is the one kept. The result is an installable prefix laid out like
+NEWS-OS itself:
 
     <prefix>/usr/bin/cc2.11, as2.11, ld2.11, ar2.11, nm2.11, ... (the package's own links)
     <prefix>/usr/lib/cmplrs/cc2.11/   driver2.11 cpp2.11 ccom2.11 uopt2.11 ugen2.11 as12.11 ...
+    <prefix>/usr/bin/cc, as, ld, ...   the newest compilers installed
     <prefix>/usr/include, usr/lib/*.a  NEWS-OS headers and libraries (MIPS objects, as shipped)
     <prefix>/usr/man/man1/             the compiler tools' manual pages (from MAN)
 
@@ -19,6 +22,7 @@ runtime.c); everything else is copied unchanged. Needs Python 3 with rabbitizer,
 import argparse
 import concurrent.futures as cf
 import os
+import re
 import shutil
 import struct
 import subprocess
@@ -40,7 +44,7 @@ def run(cmd):
 
 
 def unpack(src, dest, members=()):
-    """CC.211 / MAN: compress'd tar, plain tar, or an already extracted directory."""
+    """CC.200 / CC.211 / MAN: compress'd tar, plain tar, or an already extracted directory."""
     if os.path.isdir(src):
         shutil.copytree(src, dest, symlinks=True, dirs_exist_ok=True)
         return
@@ -78,7 +82,8 @@ def is_mips_exec(path):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--cc", required=True, help="CC.211 package (or extracted directory)")
+    ap.add_argument("--cc", required=True, action="append", metavar="PACKAGE",
+                    help="CC.211 or CC.200 package (or extracted directory); repeat it for both, newest last")
     ap.add_argument("--man", help="MAN package, for the compiler manual pages")
     ap.add_argument("--out", required=True, help="install prefix to create")
     ap.add_argument("--gen", help="keep generated C here (default: a temporary directory)")
@@ -86,12 +91,16 @@ def main():
     out = os.path.abspath(a.out)
     os.makedirs(out, exist_ok=True)
 
-    print("unpacking", a.cc)
-    unpack(a.cc, out)
+    for pkg in a.cc:
+        print("unpacking", pkg)
+        unpack(pkg, out)
     # /usr/bin/cc etc. point at usr/lib/cmplrs/cc, NEWS-OS's selected compiler version
     cur = os.path.join(out, "usr/lib/cmplrs/cc")
     if not os.path.lexists(cur):
-        os.symlink("cc2.11", cur)
+        installed = [d for d in os.listdir(os.path.dirname(cur)) if re.fullmatch(r"cc\d+\.\d+", d)]
+        if not installed:
+            sys.exit(f"no compilers (usr/lib/cmplrs/cc<version>) in {', '.join(a.cc)}")
+        os.symlink(max(installed, key=lambda d: [int(x) for x in d[2:].split(".")]), cur)
     exes = sorted(os.path.relpath(os.path.join(d, f), out) for d, _, fs in os.walk(out) for f in fs
                   if is_mips_exec(os.path.join(d, f)))
     gen = a.gen or tempfile.mkdtemp(prefix="newscc-gen-")

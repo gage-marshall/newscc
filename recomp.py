@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Statically recompile a big-endian MIPS ECOFF executable (MIPS I) into portable C for
-newscc/runtime.c. Written for Sony NEWS-OS 4.2.1R's MIPS compilers 2.11.
+newscc/runtime.c. Written for Sony NEWS-OS 4.2.1R's MIPS compilers 2.0 and 2.11.
 
     recomp.py --root <prefix> /usr/lib/cmplrs/cc2.11/uopt2.11 <outdir> [--chunks N]
 

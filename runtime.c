@@ -1,6 +1,6 @@
 /*
  * Runtime for statically recompiled Sony NEWS-OS 4.x (4.3BSD, MIPS I, big-endian ECOFF)
- * programs: guest memory, loader, dispatch, and the system calls the MIPS compilers 2.11 use.
+ * programs: guest memory, loader, dispatch, and the system calls the MIPS compilers 2.0 and 2.11 use.
  *
  * Each recompiled program is installed at its NEWS-OS path inside a prefix (e.g.
  * <prefix>/usr/lib/cmplrs/cc2.11/uopt2.11), next to the NEWS-OS headers and libraries. The
